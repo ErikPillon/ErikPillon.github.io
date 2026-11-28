@@ -21,6 +21,7 @@ export const nav = [
   { href: '/', label: 'Home' },
   { href: '/projects', label: 'Projects' },
   { href: '/writing', label: 'Writing' },
+  { href: '/racing', label: 'Racing' },
   { href: '/about', label: 'About' },
 ] as const;
 
@@ -32,5 +33,11 @@ export const socials = [
   { label: 'Email', href: `mailto:${site.email}`, handle: site.email },
 ] as const;
 
-/** The half-Ironman that all the training is pointed at. */
-export const raceDay = new Date('2026-09-20T00:00:00Z');
+/**
+ * Ironquest, the training blog. Leave `url` empty while it is private: the
+ * site then mentions it without a link, so nobody lands on a login wall.
+ */
+export const ironquest = {
+  name: 'Ironquest',
+  url: '',
+} as const;

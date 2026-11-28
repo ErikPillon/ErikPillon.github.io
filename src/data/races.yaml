@@ -1,0 +1,135 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Races.  Edit this file to change the /racing page, the "next A race" line on
+#  the landing page and the stats on /about.
+#
+#  date:  YYYY-MM-DD when the date is fixed; drives sorting and countdowns
+#  when:  free text shown instead, for dates still loose ("early March")
+#  sport: run | bike | tri | duathlon | other
+#  role:  A          the race the season is built around
+#         key        an important race on the way to an A race
+#         benchmark  repeated year on year to measure progress
+#         test       a check-up before an A race
+#         fun        raced for the experience, not the clock
+#  maybe: true       pencilled in, depends on how the season goes
+#  result:           one short line, only once it has happened
+# ─────────────────────────────────────────────────────────────────────────────
+
+- season: 2026
+  theme: The first half
+  summary: >-
+    Fifteen minutes off the duathlon, a half-marathon PB and the start line of
+    a first half Ironman.
+  races:
+    - name: Luxembourg Duathlon Classic Championship
+      date: 2026-05-03
+      sport: duathlon
+      role: benchmark
+      result: 15 minutes faster than the year before
+    - name: ING Half Marathon Luxembourg
+      date: 2026-05-16
+      sport: run
+      role: key
+      result: Half-marathon PB, just outside 1:30
+    - name: IRONMAN 70.3 Italy, Cervia
+      date: 2026-09-20
+      sport: tri
+      role: A
+      note: The first half Ironman
+    - name: Sylvesterlaf
+      date: 2026-12-31
+      sport: run
+      role: fun
+
+- season: 2027
+  theme: The marathon year
+  summary: >-
+    Alongside a master's degree, one big run goal, with triathlons and long
+    rides kept in as benchmarks and for the fun of it.
+  races:
+    - name: Postlaf 10 km
+      when: Early March
+      sport: run
+      role: test
+    - name: Relais pour la Vie
+      when: Late March
+      sport: run
+      role: fun
+      note: A two-hour relay stint with a friend, for a good cause
+    - name: City half marathon, Prague or Berlin
+      when: 3–4 April
+      sport: run
+      role: test
+      note: Five weeks out from the marathon
+    - name: Grevenmacher sprint triathlon
+      when: Late April
+      sport: tri
+      role: fun
+      maybe: true
+    - name: ING Night Marathon Luxembourg
+      date: 2027-05-08
+      sport: run
+      role: A
+    - name: 8 Hours of Charade
+      date: 2027-05-22
+      sport: bike
+      role: fun
+    - name: Schleck Gran Fondo
+      when: Late May
+      sport: bike
+      role: fun
+      note: 90 or 160 km, an easy ride after the marathon
+    - name: Echternach olympic triathlon
+      when: Early July
+      sport: tri
+      role: benchmark
+    - name: 8 Hours of Spa
+      when: Late July
+      sport: bike
+      role: fun
+    - name: Weiswampach olympic triathlon
+      when: Late August
+      sport: tri
+      role: fun
+      maybe: true
+    - name: Charly Gaul Gran Fondo
+      when: Early September
+      sport: bike
+      role: fun
+    - name: Route du Vin half marathon
+      when: Late September
+      sport: run
+      role: benchmark
+    - name: Autumn marathon, Istanbul or Valencia
+      when: November or December
+      sport: run
+      role: key
+    - name: Sylvesterlaf
+      date: 2027-12-31
+      sport: run
+      role: fun
+
+- season: 2028
+  theme: The full distance
+  summary: >-
+    Same commitment, bigger goal: the spring benchmarks again, a half Ironman
+    at home in July, then back to Cervia for the whole thing.
+  races:
+    - name: Spring benchmarks
+      when: March to May
+      sport: other
+      role: benchmark
+      note: Postlaf, a city half, Duathlon Junglinster, the ING half and the long Schleck Gran Fondo
+    - name: IRONMAN 70.3 Luxembourg
+      when: July
+      sport: tri
+      role: key
+    - name: 8 Hours of Spa
+      when: Late July
+      sport: bike
+      role: fun
+      note: The long ride of the build
+    - name: IRONMAN Italy, Cervia
+      when: September
+      sport: tri
+      role: A
+      note: 3.8 km swim, 180 km bike, 42.2 km run

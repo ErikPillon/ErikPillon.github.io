@@ -5,7 +5,7 @@ import SectionHead from '../components/SectionHead.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPosts } from '../lib/posts';
-import { raceDay } from '../site';
+import { daysUntil, nextARace, ultimateGoal } from '../lib/races';
 
 const projects = await getCollection('projects');
 const featured = projects.filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
@@ -16,18 +16,27 @@ const lastBookNote = posts.find((p) => p.data.book);
 
 const elsewhere = (await getCollection('elsewhere')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 
-const daysToRace = Math.ceil((raceDay.valueOf() - Date.now()) / 86_400_000);
+const next = nextARace();
+const daysToNext = next ? daysUntil(next) : undefined;
 
-const spec = [
+const spec: Array<{ key: string; value: string; href?: string }> = [
   { key: 'day job', value: 'Actuary' },
   { key: 'trained as', value: 'Mathematician, then three years of physics' },
   { key: 'before that', value: 'Software and data engineering' },
   { key: 'studying', value: 'MSc Actuarial Science, KU Leuven' },
   { key: 'half-marathon pb', value: '1:30:37' },
-  {
-    key: 'next race',
-    value: daysToRace > 0 ? `70.3 Ironman — in ${daysToRace} days` : '70.3 Ironman — done',
-  },
+  ...(next
+    ? [
+        {
+          key: 'next A race',
+          value: daysToNext !== undefined ? `${next.name}, in ${daysToNext} days` : next.name,
+          href: '/racing',
+        },
+      ]
+    : []),
+  ...(ultimateGoal && ultimateGoal !== next
+    ? [{ key: 'long game', value: `${ultimateGoal.name}, ${ultimateGoal.season}`, href: '/racing' }]
+    : []),
 ];
 
 ---
@@ -71,7 +80,7 @@ const spec = [
             spec.map((row) => (
               <div class="spec__row">
                 <dt>{row.key}</dt>
-                <dd>{row.value}</dd>
+                <dd>{row.href ? <a class="link" href={row.href}>{row.value}</a> : row.value}</dd>
               </div>
             ))
           }

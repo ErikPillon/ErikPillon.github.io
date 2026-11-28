@@ -46,6 +46,18 @@
     every question I've set, plus where the next quiz nights get announced.
   link: https://letzquiz.github.io/
 
+- name: Ironquest
+  group: current
+  status: wip
+  year: "2026 —"
+  tagline: The long way to an Ironman, with the numbers
+  description: >-
+    A training blog for the road to IRONMAN Cervia 2028: race reports, the
+    weeks in between, and fitness charts computed from raw watch files by my
+    own analytics stack. A private notebook for now; see the racing calendar
+    in the meantime.
+  stack: [Astro, Python, Postgres]
+
 # ── Science communication ────────────────────────────────────────────────────
 - name: Scientific Chronicles
   group: scicomm

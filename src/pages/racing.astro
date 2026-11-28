@@ -1,0 +1,447 @@
+---
+/*
+ * Racing. Answers: "What is Erik training for, and how far ahead does the plan go?"
+ * Every race lives in src/data/races.yaml.
+ */
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { ironquest } from '../site';
+import {
+  ROLE_LABEL,
+  SPORT_LABEL,
+  daysUntil,
+  isPast,
+  nextARace,
+  raceWhen,
+  seasons,
+  ultimateGoal,
+  type Race,
+} from '../lib/races';
+
+const today = new Date();
+const next = nextARace(today);
+const nextDays = next ? daysUntil(next, today) : undefined;
+const goals = seasons.map((s) => {
+  const a = s.races.filter((r) => r.role === 'A');
+  // The last key race or test before the season's A race: the stepping stone.
+  const before = s.races.slice(0, s.races.indexOf(a[0]));
+  const step = before.filter((r) => r.role === 'key' || r.role === 'test').at(-1);
+  return { season: s, a, step };
+});
+
+// Where "today" falls: before the first race that hasn't happened yet.
+const firstUpcoming = seasons.flatMap((s) => s.races).find((r) => !isPast(r, today));
+const state = (r: Race) => (isPast(r, today) ? 'past' : r === next ? 'next' : 'ahead');
+---
+
+<Base
+  title="Racing"
+  description="Three seasons, one finish line: the races on the way from a first half Ironman to IRONMAN Cervia in 2028."
+>
+  <section class="section section--flush intro grid-paper">
+    <div class="wrap">
+      <p class="label">Racing</p>
+      <h1 class="display intro__title">The long way<br />back to <em>Cervia</em>.</h1>
+      <p class="lede intro__lede">
+        Three seasons, one finish line. 2026 brought my first half Ironman. 2027 is a marathon year, raced around a
+        master's degree. In September 2028 I go back to Cervia for the full distance: 3.8 km swim, 180 km bike, 42.2 km
+        run.
+      </p>
+      {
+        next && nextDays !== undefined && (
+          <p class="countdown">
+            <span class="countdown__num" data-countdown={next.date}>
+              {nextDays}
+            </span>
+            <span class="countdown__text">
+              days to <strong>{next.name}</strong>, the next A race
+            </span>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead num="01" title="The goals" />
+      <ol class="goals">
+        {
+          goals.map(({ season, a, step }) => (
+            <li class:list={['goal', { 'goal--final': a.includes(ultimateGoal) }]}>
+              <p class="goal__season mono">{season.season}</p>
+              <p class="goal__theme">{season.theme}</p>
+              {a.map((r) => (
+                <p class="goal__race">
+                  <span class="goal__name">{r.name}</span>
+                  <span class="goal__when mono">{raceWhen(r)}</span>
+                </p>
+              ))}
+              {step && (
+                <p class="goal__key">
+                  on the way: {step.name}, {raceWhen(step)}
+                </p>
+              )}
+              <p class="goal__state">
+                {a.every((r) => isPast(r, today)) ? (
+                  <span class="status" data-status="live">
+                    raced
+                  </span>
+                ) : a.includes(next as Race) ? (
+                  <span class="status" data-status="wip">
+                    next up
+                  </span>
+                ) : (
+                  <span class="status">ahead</span>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead num="02" title="Every start line" />
+      <p class="comment section__note">
+        the A races are the point; the rest are benchmarks, check-ups and the occasional excuse to visit a city
+      </p>
+
+      {
+        seasons.map((s) => (
+          <div class="season">
+            <div class="season__head">
+              <p class="season__year display">{s.season}</p>
+              <p class="season__theme">{s.theme}</p>
+              <p class="season__summary">{s.summary}</p>
+            </div>
+            <ol class="races">
+              {s.races.map((r) => (
+                <>
+                  {r === firstUpcoming && (
+                    <li class="today" aria-label="Today">
+                      <span class="mono">today</span>
+                    </li>
+                  )}
+                  <li class:list={['race', `race--${state(r)}`, { 'race--a': r.role === 'A' }]}>
+                    <span class="race__when mono">
+                      {r.date ? <time datetime={r.date}>{raceWhen(r)}</time> : <>~ {raceWhen(r)}</>}
+                    </span>
+                    <span class="race__what">
+                      <span class="race__name">
+                        {r.name}
+                        {r.maybe && <span class="race__maybe mono"> maybe</span>}
+                      </span>
+                      {r.result && (
+                        <span class="race__result">
+                          <span aria-hidden="true">✓ </span>
+                          {r.result}
+                        </span>
+                      )}
+                      {r.note && <span class="race__note">{r.note}</span>}
+                    </span>
+                    <span class="race__tags">
+                      <span class="race__sport mono">{SPORT_LABEL[r.sport]}</span>
+                      <span class:list={['role', `role--${r.role}`]}>{ROLE_LABEL[r.role]}</span>
+                    </span>
+                  </li>
+                </>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead num="03" title="Follow the training" />
+      <div class="follow">
+        <p class="lede">
+          The day-to-day lives on <strong>{ironquest.name}</strong>, my training blog: race reports, the weeks in between,
+          and fitness numbers computed from raw watch files by an analytics stack I built myself.
+        </p>
+        {
+          ironquest.url ? (
+            <a class="arrow-link" href={ironquest.url}>
+              <span>Read {ironquest.name}</span>
+              <span>→</span>
+            </a>
+          ) : (
+            <p class="comment">opening to readers soon; it's still a private notebook for now</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Keep the countdown honest between builds.
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+    const target = new Date(`${el.dataset.countdown}T00:00:00Z`).getTime();
+    const days = Math.ceil((target - Date.now()) / 86_400_000);
+    if (days >= 0) el.textContent = String(days);
+  });
+</script>
+
+<style>
+  .intro {
+    padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  .intro__title {
+    margin: 1.25rem 0 1.25rem;
+  }
+  .intro__title em {
+    font-style: italic;
+    color: var(--accent-ink);
+    font-variation-settings: 'SOFT' 60, 'WONK' 1;
+  }
+  .intro__lede {
+    max-width: 40rem;
+  }
+  .countdown {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .countdown__num {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 7vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .countdown__text {
+    color: var(--ink-2);
+  }
+  .countdown__text strong {
+    color: var(--ink);
+  }
+
+  .section__note {
+    margin-top: -1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── goals ── */
+  .goals {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+  }
+  .goal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 1.25rem 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .goal--final {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .goal p {
+    margin: 0;
+  }
+  .goal__season {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+  .goal__theme {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 0.4rem !important;
+  }
+  .goal__race {
+    display: flex;
+    flex-direction: column;
+  }
+  .goal__name {
+    font-weight: 600;
+  }
+  .goal__when {
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+  .goal__key {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .goal__state {
+    margin-top: auto !important;
+    padding-top: 0.75rem;
+  }
+
+  /* ── seasons ── */
+  .season {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 3rem);
+    padding-block: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .season__head p {
+    margin: 0;
+  }
+  .season__head {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+  }
+  .season__year {
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    line-height: 1;
+  }
+  .season__theme {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0.5rem 0 0.35rem !important;
+  }
+  .season__summary {
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  .races {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .race {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px dotted var(--rule-strong);
+  }
+  .race__when {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .race__what {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .race__name {
+    font-weight: 500;
+  }
+  .race__maybe {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .race__note {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .race__result {
+    font-size: 0.85rem;
+    color: var(--live);
+  }
+  .race__tags {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .race__sport {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .role {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    border: 1px solid var(--rule-strong);
+  }
+  .role--A {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .role--key {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .race--a {
+    background: var(--accent-soft);
+    border-bottom-color: transparent;
+    border-radius: var(--radius);
+  }
+  .race--a .race__name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .race--past .race__name {
+    color: var(--ink-2);
+  }
+
+  .today {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--accent);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .today::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .follow {
+    max-width: 44rem;
+  }
+
+  @media (max-width: 48rem) {
+    .season {
+      grid-template-columns: 1fr;
+    }
+    .season__head {
+      position: static;
+    }
+    .race {
+      grid-template-columns: 1fr;
+      padding-inline: 0.5rem;
+    }
+    .race__tags {
+      justify-self: start;
+    }
+  }
+</style>

@@ -3,15 +3,17 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { inlineLinks } from '../lib/text';
-import { socials, raceDay } from '../site';
+import { socials } from '../site';
+import { daysUntil, nextARace } from '../lib/races';
 
 const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
-const daysToRace = Math.ceil((raceDay.valueOf() - Date.now()) / 86_400_000);
+const next = nextARace();
+const daysToNext = next ? daysUntil(next) : undefined;
 ---
 
 <Base
   title="About"
-  description="Mathematician, actuary, former researcher and software engineer. Curious about far too many things, and training for a half Ironman."
+  description="Mathematician, actuary, former researcher and software engineer. Curious about far too many things, and training for a full Ironman in 2028."
   image="/images/IMG_0513.JPG"
 >
   <section class="section section--flush intro">
@@ -97,15 +99,22 @@ const daysToRace = Math.ceil((raceDay.valueOf() - Date.now()) / 86_400_000);
           <p class="stat__value">70.3</p>
           <p class="stat__key">first half Ironman, 20 Sep 2026</p>
         </div>
+        {
+          next && daysToNext !== undefined && (
+            <div class="stat">
+              <p class="stat__value">{daysToNext}</p>
+              <p class="stat__key">days to the {next.name}</p>
+            </div>
+          )
+        }
         <div class="stat">
-          <p class="stat__value">{daysToRace > 0 ? daysToRace : 0}</p>
-          <p class="stat__key">days to go</p>
-        </div>
-        <div class="stat">
-          <p class="stat__value">3</p>
-          <p class="stat__key">sports, one of which I can actually do</p>
+          <p class="stat__value">2028</p>
+          <p class="stat__key">the full Ironman, back in Cervia</p>
         </div>
       </div>
+      <p class="stats__more">
+        <a class="arrow-link" href="/racing"><span>Every race on the way there</span><span>→</span></a>
+      </p>
       <p class="lede stats__note">
         I'm a competitive triathlete in the sense that I turn up and race, and a
         triathlete-in-training in the sense that the swim is still an argument I'm losing. Training
@@ -261,6 +270,10 @@ const daysToRace = Math.ceil((raceDay.valueOf() - Date.now()) / 86_400_000);
   .stats__note {
     margin-top: 1.75rem;
     font-size: 1rem;
+  }
+
+  .stats__more {
+    margin-top: 1.25rem;
   }
 
   /* education timeline */
